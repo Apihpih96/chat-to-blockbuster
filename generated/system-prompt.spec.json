@@ -1,0 +1,430 @@
+{
+  "root": "Film",
+  "components": {
+    "Film": {
+      "signature": "Film(poster?: MoviePoster, cast?: CastCard[], trailer?: TrailerTimeline, reviews?: Reviews, recuts?: RecutBar)",
+      "description": "ROOT. The whole blockbuster page made from a group chat, in this order: poster, cast (one CastCard per participant), trailer, reviews, recuts."
+    },
+    "MoviePoster": {
+      "signature": "MoviePoster(title: string, tagline: string, genre: string, rating: string, style: \"noir\" | \"neon\" | \"inferno\" | \"sunset\" | \"jungle\" | \"sakura\" | \"ocean\" | \"gold\" | \"toxic\" | \"ice\", studio?: string, releaseLine?: string, billing?: string[])",
+      "description": "The one-sheet movie poster. title: SHORT punchy film title (1-4 words). tagline: one dramatic line. genre: e.g. 'Action Thriller'. rating: an invented joke rating like 'R — Restricted: Too Much Drama' or 'PG-13'. style: colour palette of the art. studio: fake studio ('A Group Chat Pictures Release'). releaseLine: e.g. 'IN CINEMAS NEVER'. billing: the cast names for the credit block."
+    },
+    "CastCard": {
+      "signature": "CastCard(actor: string, character: string, archetype: string, signatureLine: string, screenTime: number, emoji?: string)",
+      "description": "One cast member = one chat participant. actor: their EXACT name from the chat. character: their dramatic movie character name. archetype: role type ('The Reluctant Hero', 'Comic Relief'). signatureLine: a REAL line they sent, quoted verbatim from the chat. screenTime: 0-100, roughly their share of messages. emoji: one emoji for them."
+    },
+    "TrailerTimeline": {
+      "signature": "TrailerTimeline(scenes: Scene[], heading?: string)",
+      "description": "The trailer: 4 to 6 Scene beats in order, building to a climax. heading optional."
+    },
+    "Scene": {
+      "signature": "Scene(timecode: string, title: string, voiceover: string, mood: \"tense\" | \"comedic\" | \"romantic\" | \"epic\" | \"tragic\" | \"chaotic\" | \"eerie\" | \"triumphant\" | \"wholesome\")",
+      "description": "One trailer beat. timecode: 'mm:ss' within a 2-minute trailer, increasing. title: scene title. voiceover: the trailer narrator line ('In a world where...'), may weave in real chat lines. mood: the beat's mood."
+    },
+    "Reviews": {
+      "signature": "Reviews(reviews: Review[], boxOffice?: string)",
+      "description": "Critics strip: 3 or 4 Review quotes. boxOffice: optional fake box office line ('$4.2B opening weekend')."
+    },
+    "Review": {
+      "signature": "Review(critic: string, outlet: string, quote: string, stars: number)",
+      "description": "A fake critic pull-quote. critic: invented critic name. outlet: invented outlet (puns welcome). quote: short, hype, funny. stars: 0-5 (halves ok)."
+    },
+    "RecutBar": {
+      "signature": "RecutBar(buttons: RecutButton[], heading?: string)",
+      "description": "The director's-cut panel holding 5-7 RecutButton genre swaps. heading optional."
+    },
+    "RecutButton": {
+      "signature": "RecutButton(label: string, emoji?: string, action?: ActionExpression)",
+      "description": "A button that asks you to regenerate the WHOLE film in another genre. label: e.g. 'Recut as Horror'. emoji: one emoji. action: ALWAYS @ToAssistant(\"Recut this film as a <genre> ...\")."
+    }
+  },
+  "componentGroups": [
+    {
+      "name": "Film",
+      "components": [
+        "Film",
+        "MoviePoster"
+      ]
+    },
+    {
+      "name": "Cast",
+      "components": [
+        "CastCard"
+      ]
+    },
+    {
+      "name": "Trailer",
+      "components": [
+        "TrailerTimeline",
+        "Scene"
+      ]
+    },
+    {
+      "name": "Critics",
+      "components": [
+        "Reviews",
+        "Review"
+      ]
+    },
+    {
+      "name": "Director's cut",
+      "components": [
+        "RecutBar",
+        "RecutButton"
+      ],
+      "notes": [
+        "- Every RecutButton must carry an @ToAssistant(...) action."
+      ]
+    }
+  ],
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "Film": {
+        "$ref": "#/$defs/Film"
+      },
+      "MoviePoster": {
+        "$ref": "#/$defs/MoviePoster"
+      },
+      "CastCard": {
+        "$ref": "#/$defs/CastCard"
+      },
+      "TrailerTimeline": {
+        "$ref": "#/$defs/TrailerTimeline"
+      },
+      "Scene": {
+        "$ref": "#/$defs/Scene"
+      },
+      "Reviews": {
+        "$ref": "#/$defs/Reviews"
+      },
+      "Review": {
+        "$ref": "#/$defs/Review"
+      },
+      "RecutBar": {
+        "$ref": "#/$defs/RecutBar"
+      },
+      "RecutButton": {
+        "$ref": "#/$defs/RecutButton"
+      }
+    },
+    "required": [
+      "Film",
+      "MoviePoster",
+      "CastCard",
+      "TrailerTimeline",
+      "Scene",
+      "Reviews",
+      "Review",
+      "RecutBar",
+      "RecutButton"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "Film": {
+        "type": "object",
+        "properties": {
+          "poster": {
+            "$ref": "#/$defs/MoviePoster"
+          },
+          "cast": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/CastCard"
+            }
+          },
+          "trailer": {
+            "$ref": "#/$defs/TrailerTimeline"
+          },
+          "reviews": {
+            "$ref": "#/$defs/Reviews"
+          },
+          "recuts": {
+            "$ref": "#/$defs/RecutBar"
+          }
+        },
+        "additionalProperties": false,
+        "description": "ROOT. The whole blockbuster page made from a group chat, in this order: poster, cast (one CastCard per participant), trailer, reviews, recuts."
+      },
+      "MoviePoster": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "tagline": {
+            "type": "string"
+          },
+          "genre": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "string"
+          },
+          "style": {
+            "type": "string",
+            "enum": [
+              "noir",
+              "neon",
+              "inferno",
+              "sunset",
+              "jungle",
+              "sakura",
+              "ocean",
+              "gold",
+              "toxic",
+              "ice"
+            ]
+          },
+          "studio": {
+            "type": "string"
+          },
+          "releaseLine": {
+            "type": "string"
+          },
+          "billing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "tagline",
+          "genre",
+          "rating",
+          "style"
+        ],
+        "additionalProperties": false,
+        "description": "The one-sheet movie poster. title: SHORT punchy film title (1-4 words). tagline: one dramatic line. genre: e.g. 'Action Thriller'. rating: an invented joke rating like 'R — Restricted: Too Much Drama' or 'PG-13'. style: colour palette of the art. studio: fake studio ('A Group Chat Pictures Release'). releaseLine: e.g. 'IN CINEMAS NEVER'. billing: the cast names for the credit block."
+      },
+      "CastCard": {
+        "type": "object",
+        "properties": {
+          "actor": {
+            "type": "string"
+          },
+          "character": {
+            "type": "string"
+          },
+          "archetype": {
+            "type": "string"
+          },
+          "signatureLine": {
+            "type": "string"
+          },
+          "screenTime": {
+            "type": "number"
+          },
+          "emoji": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "actor",
+          "character",
+          "archetype",
+          "signatureLine",
+          "screenTime"
+        ],
+        "additionalProperties": false,
+        "description": "One cast member = one chat participant. actor: their EXACT name from the chat. character: their dramatic movie character name. archetype: role type ('The Reluctant Hero', 'Comic Relief'). signatureLine: a REAL line they sent, quoted verbatim from the chat. screenTime: 0-100, roughly their share of messages. emoji: one emoji for them."
+      },
+      "TrailerTimeline": {
+        "type": "object",
+        "properties": {
+          "scenes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Scene"
+            }
+          },
+          "heading": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scenes"
+        ],
+        "additionalProperties": false,
+        "description": "The trailer: 4 to 6 Scene beats in order, building to a climax. heading optional."
+      },
+      "Scene": {
+        "type": "object",
+        "properties": {
+          "timecode": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "voiceover": {
+            "type": "string"
+          },
+          "mood": {
+            "type": "string",
+            "enum": [
+              "tense",
+              "comedic",
+              "romantic",
+              "epic",
+              "tragic",
+              "chaotic",
+              "eerie",
+              "triumphant",
+              "wholesome"
+            ]
+          }
+        },
+        "required": [
+          "timecode",
+          "title",
+          "voiceover",
+          "mood"
+        ],
+        "additionalProperties": false,
+        "description": "One trailer beat. timecode: 'mm:ss' within a 2-minute trailer, increasing. title: scene title. voiceover: the trailer narrator line ('In a world where...'), may weave in real chat lines. mood: the beat's mood."
+      },
+      "Reviews": {
+        "type": "object",
+        "properties": {
+          "reviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Review"
+            }
+          },
+          "boxOffice": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reviews"
+        ],
+        "additionalProperties": false,
+        "description": "Critics strip: 3 or 4 Review quotes. boxOffice: optional fake box office line ('$4.2B opening weekend')."
+      },
+      "Review": {
+        "type": "object",
+        "properties": {
+          "critic": {
+            "type": "string"
+          },
+          "outlet": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "stars": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "critic",
+          "outlet",
+          "quote",
+          "stars"
+        ],
+        "additionalProperties": false,
+        "description": "A fake critic pull-quote. critic: invented critic name. outlet: invented outlet (puns welcome). quote: short, hype, funny. stars: 0-5 (halves ok)."
+      },
+      "RecutBar": {
+        "type": "object",
+        "properties": {
+          "buttons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/RecutButton"
+            }
+          },
+          "heading": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "buttons"
+        ],
+        "additionalProperties": false,
+        "description": "The director's-cut panel holding 5-7 RecutButton genre swaps. heading optional."
+      },
+      "RecutButton": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "emoji": {
+            "type": "string"
+          },
+          "action": {
+            "$ref": "#/$defs/ActionExpression"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "additionalProperties": false,
+        "description": "A button that asks you to regenerate the WHOLE film in another genre. label: e.g. 'Recut as Horror'. emoji: one emoji. action: ALWAYS @ToAssistant(\"Recut this film as a <genre> ...\")."
+      },
+      "ActionExpression": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "open_url"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "continue_conversation"
+              },
+              "context": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "params": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  }
+}
