@@ -4,8 +4,10 @@
 //   PROVIDER=openai   → any OpenAI-compatible endpoint (BASE_URL, API_KEY, MODEL), e.g. OpenServ SERV.
 //                       Prompt built locally with generateSystemPrompt; invalid output is repaired with the
 //                       OpenUI Autofix API when THESYS_API_KEY is also set.
+//   PROVIDER=nebius   → Nebius Token Factory (https://api.tokenfactory.nebius.com/v1, NEBIUS_API_KEY, MODEL).
+//                       OpenAI-compatible; same local prompt + optional Autofix as PROVIDER=openai.
 //   PROVIDER=mock     → no key needed; streams prebaked / template OpenUI Lang (server/mock.js).
-// With PROVIDER unset we pick: gateway if THESYS_API_KEY, else openai if API_KEY, else mock.
+// With PROVIDER unset we pick: nebius if NEBIUS_API_KEY, else gateway if THESYS_API_KEY, else openai if API_KEY, else mock.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createParser, generateSystemPrompt } from "@openuidev/lang-core";
@@ -17,10 +19,22 @@ export const librarySpec = JSON.parse(readFileSync(specPath, "utf8"));
 
 export const GATEWAY_URL = "https://api.thesys.dev/v1";
 export const AUTOFIX_URL = "https://api.thesys.dev/v1/autofix";
+export const NEBIUS_URL = "https://api.tokenfactory.nebius.com/v1";
+export const NEBIUS_DEFAULT_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast";
 
 export function providerConfig(env = process.env) {
   const explicit = (env.PROVIDER || "").toLowerCase();
-  const provider = explicit || (env.THESYS_API_KEY ? "gateway" : env.API_KEY ? "openai" : "mock");
+  const provider = explicit || (env.NEBIUS_API_KEY ? "nebius" : env.THESYS_API_KEY ? "gateway" : env.API_KEY ? "openai" : "mock");
+  if (provider === "nebius") {
+    if (!env.NEBIUS_API_KEY) return { provider: "mock", model: "mock", reason: "PROVIDER=nebius but NEBIUS_API_KEY is not set" };
+    return {
+      provider,
+      baseURL: (env.BASE_URL || NEBIUS_URL).replace(/\/+$/, ""),
+      apiKey: env.NEBIUS_API_KEY,
+      model: env.MODEL || NEBIUS_DEFAULT_MODEL,
+      autofixKey: env.THESYS_API_KEY || null,
+    };
+  }
   if (provider === "gateway") {
     if (!env.THESYS_API_KEY) return { provider: "mock", model: "mock", reason: "PROVIDER=gateway but THESYS_API_KEY is not set" };
     return {
@@ -103,6 +117,7 @@ export async function* streamChat(cfg, messages, { signal } = {}) {
     messages: [{ role: "system", content: systemPrompt(cloud) }, ...messages],
   };
   if (cfg.provider === "openai") body.max_completion_tokens = 4000;
+  if (cfg.provider === "nebius") body.max_tokens = 4000;
   const res = await fetch(`${cfg.baseURL}/chat/completions`, {
     method: "POST",
     headers: { authorization: `Bearer ${cfg.apiKey}`, "content-type": "application/json", accept: "text/event-stream" },

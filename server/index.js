@@ -73,7 +73,7 @@ async function handleFilm(req, res) {
     }
     let check = validateProgram(full);
     let fixed = false;
-    if (!check.ok && cfg.provider === "openai" && cfg.autofixKey) {
+    if (!check.ok && (cfg.provider === "openai" || cfg.provider === "nebius") && cfg.autofixKey) {
       try {
         const repaired = await autofix(cfg.autofixKey, buildMessages({ chat, recut, previous: body.previous }), full);
         if (repaired) {
