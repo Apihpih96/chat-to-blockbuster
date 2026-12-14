@@ -17,6 +17,14 @@ describe("providerConfig", () => {
     const c = providerConfig({ PROVIDER: "openai", BASE_URL: "https://inference-api.openserv.ai/v1/", API_KEY: "k", MODEL: "gpt-6-luna" });
     expect(c).toMatchObject({ provider: "openai", baseURL: "https://inference-api.openserv.ai/v1", model: "gpt-6-luna" });
   });
+  it("picks Nebius Token Factory when NEBIUS_API_KEY is set", () => {
+    const c = providerConfig({ NEBIUS_API_KEY: "nb-x", THESYS_API_KEY: "sk-th-x" });
+    expect(c).toMatchObject({ provider: "nebius", baseURL: "https://api.tokenfactory.nebius.com/v1", autofixKey: "sk-th-x" });
+    expect(c.model).toBeTruthy();
+  });
+  it("lets MODEL override the Nebius default", () => {
+    expect(providerConfig({ PROVIDER: "nebius", NEBIUS_API_KEY: "nb-x", MODEL: "a/b" }).model).toBe("a/b");
+  });
   it("falls back to mock with a reason when a provider is half-configured", () => {
     const c = providerConfig({ PROVIDER: "openai", API_KEY: "k" });
     expect(c.provider).toBe("mock");
