@@ -54,7 +54,15 @@ npm start            # production: serves dist/ + the API
 
 Copy `.env.example` to `.env` (or export the variables):
 
-**(a) OpenUI Gateway** (recommended: validates and corrects OpenUI Lang while it streams)
+**(n) Nebius Token Factory** (fastest: about 4 s per film, valid OpenUI Lang on the first try in our runs)
+```bash
+NEBIUS_API_KEY=...                # tokenfactory.nebius.com → API keys
+MODEL=deepseek-ai/DeepSeek-V4.1-Flash-1017-fast   # default; moonshotai/Kimi-K3 and zai-org/GLM-5.3-Flash also work
+THESYS_API_KEY=sk-th-...          # optional: Autofix repairs invalid output
+```
+Setting `NEBIUS_API_KEY` picks Nebius automatically (or set `PROVIDER=nebius`).
+
+**(a) OpenUI Gateway** (validates and corrects OpenUI Lang while it streams)
 ```bash
 THESYS_API_KEY=sk-th-...          # npx @openuidev/cli generate-api-key
 MODEL=google/gemma-4-31b-it       # any Gateway model id ("author/model"); pick a free one from the Gateway models page
